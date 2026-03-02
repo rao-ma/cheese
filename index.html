@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>What Cheese Are You?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg-gradient-start: #fff5fb;
+      --bg-gradient-end: #f5fff9;
+      --card-bg: #ffffff;
+      --accent: #ffb3d1;
+      --accent-soft: #ffe0ef;
+      --accent-strong: #ff7fb3;
+      --text-main: #3d2a3a;
+      --text-soft: #7b6c80;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.08);
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, var(--bg-gradient-start), var(--bg-gradient-end));
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 24px 22px 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 720px) {
+      .card {
+        padding: 32px 40px 36px;
+      }
+    }
+
+    .sparkles {
+      position: absolute;
+      inset: -40px;
+      pointer-events: none;
+      opacity: 0.33;
+      background:
+        radial-gradient(circle at 12% 18%, #ffd6f0 0, transparent 55%),
+        radial-gradient(circle at 88% 12%, #e4fffd 0, transparent 55%),
+        radial-gradient(circle at 10% 90%, #fff5c4 0, transparent 55%),
+        radial-gradient(circle at 90% 88%, #e2e3ff 0, transparent 55%);
+      z-index: 0;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .cheese-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 10px 24px rgba(255, 179, 209, 0.45);
+      transform: rotate(-6deg);
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tagline {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.8);
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      margin-bottom: 18px;
+    }
+
+    .pill span {
+      font-size: 1.1rem;
+    }
+
+    .quiz {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .question {
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 179, 209, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .question-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.98rem;
+    }
+
+    .question-number {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .options {
+      display: grid;
+      gap: 6px;
+      margin-left: 4px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      transition: background 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+    }
+
+    .option:hover {
+      background: rgba(255, 243, 251, 0.9);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(255, 179, 209, 0.4);
+      color: var(--text-main);
+    }
+
+    .option input {
+      accent-color: var(--accent-strong);
+    }
+
+    .option-emoji {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+      align-items: flex-start;
+    }
+
+    @media (min-width: 600px) {
+      .footer-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hint-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(255, 179, 209, 0.4);
+    }
+
+    button {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 9px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(255, 127, 179, 0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(255, 127, 179, 0.65);
+      filter: brightness(1.03);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 14px rgba(255, 127, 179, 0.5);
+      filter: brightness(0.98);
+    }
+
+    .button-emoji {
+      font-size: 1.1rem;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 14px 14px 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(189, 183, 255, 0.6);
+      display: none;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .result-cheese-emoji {
+      font-size: 1.7rem;
+    }
+
+    .result-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .result-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+
+    .result-text {
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .tiny {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      opacity: 0.8;
+    }
+
+    .error {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #b3261e;
+      background: #fff0f0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="title">
+    <div class="sparkles"></div>
+    <div class="content">
+      <header class="header">
+        <div class="cheese-icon" aria-hidden="true">🧀</div>
+        <div>
+          <h1 id="title">What Cheese Are You?</h1>
+          <p class="tagline">A very scientific personality quiz. Obviously.</p>
+        </div>
+      </header>
+
+      <div class="pill">
+        <span>✨</span>
+        6 quick questions to reveal your inner cheese
+      </div>
+
+      <form id="cheese-quiz" class="quiz">
+        <!-- Question 1 -->
+        <section class="question">
+          <div class="question-title">
+            <div class="question-number">1</div>
+            <h2>How do you feel in a big group of people?</h2>
+          </div>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q1" value="brie">
+              <span class="option-emoji">🌙</span>
+              <span>Cozy on the side, talking to one or two people deeply.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q1" value="cheddar">
+              <span class="option-emoji">🌟</span>
+              <span>I take charge and become the loud one.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q1" value="gouda">
+              <span class="option-emoji">☕</span>
+              <span>Chill, I just vibe and float around.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q1" value="blue">
+              <span class="option-emoji">🌀</span>
+              <span>A little awkward, a little intense, but interesting.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q1" value="mozzarella">
+              <span class="option-emoji">🍕</span>
+              <span>I adapt to whoever I am with and go along.</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Question 2 -->
+        <section class="question">
+          <div class="question-title">
+            <div class="question-number">2</div>
+            <h2>What is your ideal weekend?</h2>
+          </div>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q2" value="brie">
+              <span class="option-emoji">📚</span>
+              <span>Blanket, snacks, a book or drama, absolutely zero chaos.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q2" value="cheddar">
+              <span class="option-emoji">🎉</span>
+              <span>Friends, games, maybe a party, definitely laughter.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q2" value="gouda">
+              <span class="option-emoji">🌄</span>
+              <span>A little adventure, a little cafe, a cute walk.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q2" value="blue">
+              <span class="option-emoji">🎧</span>
+              <span>Deep playlists, journaling, thinking about life.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q2" value="mozzarella">
+              <span class="option-emoji">🥡</span>
+              <span>Spontaneous plans, wherever the snacks are.</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Question 3 -->
+        <section class="question">
+          <div class="question-title">
+            <div class="question-number">3</div>
+            <h2>Pick a vibe aesthetic.</h2>
+          </div>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q3" value="brie">
+              <span class="option-emoji">🕯️</span>
+              <span>Soft lighting, neutral tones, everything gentle.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q3" value="cheddar">
+              <span class="option-emoji">⚡</span>
+              <span>Bold colors, loud laugh, main character energy.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q3" value="gouda">
+              <span class="option-emoji">🍯</span>
+              <span>Warm, golden, like late afternoon sun.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q3" value="blue">
+              <span class="option-emoji">🌌</span>
+              <span>Mysterious, artsy, slightly chaotic but cool.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q3" value="mozzarella">
+              <span class="option-emoji">🌈</span>
+              <span>Colorful, playful, a little all over the place.</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Question 4 -->
+        <section class="question">
+          <div class="question-title">
+            <div class="question-number">4</div>
+            <h2>How do you handle stress?</h2>
+          </div>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q4" value="brie">
+              <span class="option-emoji">🍵</span>
+              <span>Retreat, recharge, then come back soft and calm.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q4" value="cheddar">
+              <span class="option-emoji">🧠</span>
+              <span>Make a plan, power through, maybe rant a bit.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q4" value="gouda">
+              <span class="option-emoji">🚶‍♀️</span>
+              <span>Walk, music, talk to a friend, let it flow out.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q4" value="blue">
+              <span class="option-emoji">🌊</span>
+              <span>Feel everything very strongly, then transform it.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q4" value="mozzarella">
+              <span class="option-emoji">😶‍🌫️</span>
+              <span>Pretend I am fine, then eat snacks later.</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Question 5 -->
+        <section class="question">
+          <div class="question-title">
+            <div class="question-number">5</div>
+            <h2>If you were on a cheese board, you would be the one that people...</h2>
+          </div>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q5" value="brie">
+              <span class="option-emoji">🤍</span>
+              <span>Always reach for when they want comfort.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q5" value="cheddar">
+              <span class="option-emoji">🔥</span>
+              <span>Trust as a classic favorite every single time.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q5" value="gouda">
+              <span class="option-emoji">🌼</span>
+              <span>Are pleasantly surprised by and keep rediscovering.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q5" value="blue">
+              <span class="option-emoji">👁️</span>
+              <span>Either love deeply or fear slightly, nothing in between.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q5" value="mozzarella">
+              <span class="option-emoji">🤝</span>
+              <span>Pair with everything because you go with the flow.</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Question 6 (aroma-forward subtle version) -->
+        <section class="question">
+          <div class="question-title">
+            <div class="question-number">6</div>
+            <h2>How… aroma-forward would you say you are?</h2>
+          </div>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q6" value="blue">
+              <span class="option-emoji">💨</span>
+              <span>Sometimes I leave a mysterious breeze behind me.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q6" value="cheddar">
+              <span class="option-emoji">😶‍🌫️</span>
+              <span>Mostly neutral, with rare dramatic moments.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q6" value="gouda">
+              <span class="option-emoji">🍃</span>
+              <span>A gentle hint of something interesting.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q6" value="mozzarella">
+              <span class="option-emoji">🫠</span>
+              <span>Soft, mild, comfortable to be around.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q6" value="brie">
+              <span class="option-emoji">🌸</span>
+              <span>Light, fresh, nothing to see here.</span>
+            </label>
+          </div>
+        </section>
+
+        <div class="footer-row">
+          <p class="hint">
+            <span class="hint-dot"></span>
+            Answer every question to reveal your cheese destiny.
+          </p>
+          <button type="submit">
+            Reveal my cheese
+            <span class="button-emoji">🔮</span>
+          </button>
+        </div>
+
+        <p id="error" class="error">
+          Please answer every question first, tiny cheese.
+        </p>
+
+        <section id="result" class="result" aria-live="polite">
+          <div class="result-header">
+            <span id="result-emoji" class="result-cheese-emoji">🧀</span>
+            <div>
+              <p id="result-title" class="result-title"></p>
+              <p id="result-subtitle" class="result-subtitle"></p>
+            </div>
+          </div>
+          <p id="result-text" class="result-text"></p>
+          <p class="tiny">Disclaimer: this quiz is powered by pure vibes and zero actual dairy science.</p>
+        </section>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById("cheese-quiz");
+    const resultEl = document.getElementById("result");
+    const resultEmojiEl = document.getElementById("result-emoji");
+    const resultTitleEl = document.getElementById("result-title");
+    const resultSubtitleEl = document.getElementById("result-subtitle");
+    const resultTextEl = document.getElementById("result-text");
+    const errorEl = document.getElementById("error");
+
+    const cheeseProfiles = {
+      brie: {
+        name: "Brie",
+        emoji: "🌙",
+        subtitle: "Soft, gentle, secretly dramatic in a delicate way.",
+        text:
+          "You are cozy friend energy. People come to you when they need calm, comfort, and someone who understands their feelings without judging. You love soft spaces, warm drinks, and quiet chaos that no one else sees. You might say you are low key, but actually you are the emotional center of your friend group."
+      },
+      cheddar: {
+        name: "Cheddar",
+        emoji: "🧡",
+        subtitle: "Loud, iconic, and a little extra in the best way.",
+        text:
+          "You are dependable and bright. People know they can count on you to show up, bring the energy, and add some spice. You have main character moments even when you are not trying. Under the bold exterior you are also loyal and surprisingly sentimental."
+      },
+      gouda: {
+        name: "Gouda",
+        emoji: "🍯",
+        subtitle: "Warm, mellow, and effortlessly likeable.",
+        text:
+          "You give golden retriever softness with a slightly mysterious past. You are adaptable, friendly, and usually the balance in the room. People feel safe around you and also a little curious, because you are more complex than you appear at first glance."
+      },
+      blue: {
+        name: "Blue Cheese",
+        emoji: "💙",
+        subtitle: "Intense, unforgettable, and an acquired taste.",
+        text:
+          "You feel everything strongly and you are not afraid to be different. Some people do not get you at first, but the ones who do become obsessed. You are creative, a bit dramatic, and probably have a playlist for every mood. You turn your feelings into art, jokes, or chaos, sometimes all three."
+      },
+      mozzarella: {
+        name: "Mozzarella",
+        emoji: "🤍",
+        subtitle: "Soft, stretchy, and vibes with literally everyone.",
+        text:
+          "You are adaptable, friendly, and low key the glue that holds groups together. You fit into different circles and situations without losing yourself. People feel relaxed around you. You are probably the one saying It is fine we can do whatever and somehow everyone has a good time."
+      }
+    };
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const questions = ["q1", "q2", "q3", "q4", "q5", "q6"];
+      const scores = {
+        brie: 0,
+        cheddar: 0,
+        gouda: 0,
+        blue: 0,
+        mozzarella: 0
+      };
+
+      let missing = false;
+
+      for (const name of questions) {
+        const choice = form.querySelector(`input[name="${name}"]:checked`);
+        if (!choice) {
+          missing = true;
+          break;
+        }
+
+        // Give extra weight to the aura question
+        if (name === "q6") {
+          scores[choice.value] += 2;
+        } else {
+          scores[choice.value] += 1;
+        }
+      }
+
+      if (missing) {
+        errorEl.style.display = "inline-flex";
+        resultEl.style.display = "none";
+        return;
+      } else {
+        errorEl.style.display = "none";
+      }
+
+      // Find cheese with highest score
+      const entries = Object.entries(scores);
+      let bestCheeses = [];
+      let bestScore = -1;
+
+      for (const [cheese, score] of entries) {
+        if (score > bestScore) {
+          bestScore = score;
+          bestCheeses = [cheese];
+        } else if (score === bestScore) {
+          bestCheeses.push(cheese);
+        }
+      }
+
+      // If tie, pick a random one from the top cheeses
+      const finalCheese =
+        bestCheeses[Math.floor(Math.random() * bestCheeses.length)];
+
+      const profile = cheeseProfiles[finalCheese];
+
+      resultEmojiEl.textContent = profile.emoji;
+      resultTitleEl.textContent = `You are ${profile.name}!`;
+      resultSubtitleEl.textContent = profile.subtitle;
+      resultTextEl.textContent = profile.text;
+
+      resultEl.style.display = "block";
+
+      // Smooth scroll to the result on small screens
+      resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  </script>
+</body>
+</html>
